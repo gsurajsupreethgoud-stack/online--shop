@@ -1,6 +1,7 @@
 const express = require('express')
 const cors = require('cors')
 const dotenv = require('dotenv')
+const mongoose = require('mongoose')
 
 // Load environment variables
 dotenv.config()
@@ -16,9 +17,30 @@ app.use(cors({
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
+// MongoDB Connection
+const connectDB = async () => {
+  try {
+    const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/onlinestore')
+    
+    console.log(`✅ MongoDB Connected: ${conn.connection.host}`)
+    console.log(`📊 Database: ${conn.connection.name}`)
+    return conn
+  } catch (error) {
+    console.error(`❌ MongoDB Connection Error: ${error.message}`)
+    process.exit(1)
+  }
+}
+
+// Connect to database
+connectDB()
+
 // Health check route
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'Backend is running', timestamp: new Date() })
+  res.json({ 
+    status: 'Backend is running', 
+    timestamp: new Date(),
+    database: mongoose.connection.readyState === 1 ? 'Connected' : 'Disconnected'
+  })
 })
 
 // Import routes

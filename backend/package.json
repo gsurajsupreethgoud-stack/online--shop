@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
-    "test": "jest"
+    "test": "jest",
+    "seed": "node seed-database.js",
+    "view:users": "node view-users.js"
   },
   "keywords": [
     "ecommerce",

@@ -2,11 +2,18 @@ import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { FiLogOut, FiUser, FiMail, FiPhone, FiMapPin, FiEdit2 } from 'react-icons/fi'
 import { login, logout } from '../store/slices/authSlice'
+import axios from 'axios'
+
+const API_URL = 'http://localhost:5000/api/auth'
 
 export default function Account() {
   const dispatch = useDispatch()
   const auth = useSelector(state => state.auth)
   const [activeTab, setActiveTab] = useState('login')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  
   const [loginData, setLoginData] = useState({ email: '', password: '' })
   const [registerData, setRegisterData] = useState({
     firstName: '',
@@ -17,40 +24,85 @@ export default function Account() {
   })
   const [editMode, setEditMode] = useState(false)
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault()
-    if (loginData.email && loginData.password) {
-      dispatch(login({
-        name: loginData.email.split('@')[0],
+    setLoading(true)
+    setError('')
+    
+    try {
+      const response = await axios.post(`${API_URL}/login`, {
         email: loginData.email,
-        phone: '+91-9999999999',
-        address: '123 Main St'
-      }))
-      setLoginData({ email: '', password: '' })
+        password: loginData.password
+      })
+
+      if (response.data.success) {
+        dispatch(login({
+          name: response.data.data.name,
+          email: response.data.data.email,
+          phone: response.data.data.phone,
+          address: '',
+          token: response.data.token
+        }))
+        setSuccess('Login successful!')
+        setLoginData({ email: '', password: '' })
+        setTimeout(() => setSuccess(''), 3000)
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Login failed. Please try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault()
-    if (registerData.password === registerData.confirmPassword) {
-      dispatch(login({
-        name: registerData.firstName,
+    setLoading(true)
+    setError('')
+
+    if (registerData.password !== registerData.confirmPassword) {
+      setError('Passwords do not match')
+      setLoading(false)
+      return
+    }
+
+    try {
+      const response = await axios.post(`${API_URL}/register`, {
+        firstName: registerData.firstName,
+        lastName: registerData.lastName,
         email: registerData.email,
-        phone: '+91-9999999999',
-        address: ''
-      }))
-      setRegisterData({
-        firstName: '',
-        lastName: '',
-        email: '',
-        password: '',
-        confirmPassword: ''
+        password: registerData.password,
+        confirmPassword: registerData.confirmPassword
       })
+
+      if (response.data.success) {
+        dispatch(login({
+          name: response.data.data.name,
+          email: response.data.data.email,
+          phone: response.data.data.phone,
+          address: '',
+          token: response.data.token
+        }))
+        setSuccess('Registration successful!')
+        setRegisterData({
+          firstName: '',
+          lastName: '',
+          email: '',
+          password: '',
+          confirmPassword: ''
+        })
+        setTimeout(() => setSuccess(''), 3000)
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Registration failed. Please try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
   const handleLogout = () => {
     dispatch(logout())
+    setError('')
+    setSuccess('')
   }
 
   if (auth.isLoggedIn) {
@@ -214,7 +266,7 @@ export default function Account() {
           {/* Tabs */}
           <div className="flex items-center mb-6 border-b gap-4">
             <button
-              onClick={() => setActiveTab('login')}
+              onClick={() => { setActiveTab('login'); setError(''); setSuccess(''); }}
               className={`py-3 font-bold transition ${
                 activeTab === 'login'
                   ? 'text-primary border-b-2 border-primary'
@@ -224,7 +276,7 @@ export default function Account() {
               Login
             </button>
             <button
-              onClick={() => setActiveTab('register')}
+              onClick={() => { setActiveTab('register'); setError(''); setSuccess(''); }}
               className={`py-3 font-bold transition ${
                 activeTab === 'register'
                   ? 'text-primary border-b-2 border-primary'
@@ -234,6 +286,20 @@ export default function Account() {
               Register
             </button>
           </div>
+
+          {/* Error Message */}
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+              ❌ {error}
+            </div>
+          )}
+
+          {/* Success Message */}
+          {success && (
+            <div className="mb-4 p-3 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">
+              ✅ {success}
+            </div>
+          )}
 
           {/* Login Form */}
           {activeTab === 'login' && (
@@ -268,71 +334,119 @@ export default function Account() {
 
               <button
                 type="submit"
-                className="w-full py-2 bg-secondary text-white rounded-lg font-bold hover:opacity-90 transition mt-2"
+                disabled={loading}
+                className="w-full px-6 py-3 bg-primary text-white rounded-lg font-bold hover:opacity-90 transition disabled:opacity-50"
               >
-                Login
+                {loading ? 'Logging in...' : 'Login'}
               </button>
 
               <p className="text-center text-sm text-gray-600">
-                Demo: Use any email and password
+                Don't have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('register'); setError(''); setSuccess(''); }}
+                  className="text-primary font-bold hover:opacity-80"
+                >
+                  Register here
+                </button>
               </p>
             </form>
           )}
 
           {/* Register Form */}
           {activeTab === 'register' && (
-            <form onSubmit={handleRegister} className="space-y-3">
-              <div className="grid grid-cols-2 gap-2">
+            <form onSubmit={handleRegister} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    First Name
+                  </label>
+                  <input
+                    type="text"
+                    value={registerData.firstName}
+                    onChange={(e) => setRegisterData({ ...registerData, firstName: e.target.value })}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-secondary"
+                    placeholder="First name"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Last Name
+                  </label>
+                  <input
+                    type="text"
+                    value={registerData.lastName}
+                    onChange={(e) => setRegisterData({ ...registerData, lastName: e.target.value })}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-secondary"
+                    placeholder="Last name"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Email Address
+                </label>
                 <input
-                  type="text"
-                  value={registerData.firstName}
-                  onChange={(e) => setRegisterData({ ...registerData, firstName: e.target.value })}
-                  className="border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-secondary text-sm"
-                  placeholder="First Name"
+                  type="email"
+                  value={registerData.email}
+                  onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-secondary"
+                  placeholder="Enter your email"
                   required
-                />
-                <input
-                  type="text"
-                  value={registerData.lastName}
-                  onChange={(e) => setRegisterData({ ...registerData, lastName: e.target.value })}
-                  className="border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-secondary text-sm"
-                  placeholder="Last Name"
                 />
               </div>
 
-              <input
-                type="email"
-                value={registerData.email}
-                onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-secondary"
-                placeholder="Email Address"
-                required
-              />
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  value={registerData.password}
+                  onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-secondary"
+                  placeholder="Create a password (min 6 chars)"
+                  minLength="6"
+                  required
+                />
+              </div>
 
-              <input
-                type="password"
-                value={registerData.password}
-                onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-secondary"
-                placeholder="Password"
-                required
-              />
-
-              <input
-                type="password"
-                value={registerData.confirmPassword}
-                onChange={(e) => setRegisterData({ ...registerData, confirmPassword: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-secondary"
-                placeholder="Confirm Password"
-                required
-              />
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Confirm Password
+                </label>
+                <input
+                  type="password"
+                  value={registerData.confirmPassword}
+                  onChange={(e) => setRegisterData({ ...registerData, confirmPassword: e.target.value })}
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-secondary"
+                  placeholder="Confirm your password"
+                  minLength="6"
+                  required
+                />
+              </div>
 
               <button
                 type="submit"
-                className="w-full py-2 bg-secondary text-white rounded-lg font-bold hover:opacity-90 transition mt-2"
+                disabled={loading}
+                className="w-full px-6 py-3 bg-primary text-white rounded-lg font-bold hover:opacity-90 transition disabled:opacity-50"
               >
-                Register
+                {loading ? 'Registering...' : 'Register'}
               </button>
+
+              <p className="text-center text-sm text-gray-600">
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('login'); setError(''); setSuccess(''); }}
+                  className="text-primary font-bold hover:opacity-80"
+                >
+                  Login here
+                </button>
+              </p>
             </form>
           )}
         </div>
