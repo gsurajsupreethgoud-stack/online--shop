@@ -9,7 +9,7 @@ const mockProducts = [
     originalPrice: 150,
     rating: 4.5,
     reviews: 234,
-    image: 'https://images.unsplash.com/photo-1560806e614371-a3c6b60b8dfa?w=500&h=500&fit=crop',
+    image: 'https://images.pexels.com/photos/2487443/pexels-photo-2487443.jpeg?cs=srgb&dl=red-apples-2487443.jpg&fm=jpg',
     description: 'Fresh, juicy apples sourced directly from farms',
     inStock: true
   },
@@ -21,7 +21,7 @@ const mockProducts = [
     originalPrice: 80,
     rating: 4.8,
     reviews: 512,
-    image: 'https://images.unsplash.com/photo-1577003833154-a92bbd0d8ac7?w=500&h=500&fit=crop',
+    image: 'https://mea.arla.com/498b30/globalassets/arla-organic-milk/general/arla_organic-split_deck-organic_milk.jpg?preset=half-desktop',
     description: 'Pure organic milk from grass-fed cows',
     inStock: true
   },
@@ -33,7 +33,7 @@ const mockProducts = [
     originalPrice: 60,
     rating: 4.3,
     reviews: 189,
-    image: 'https://images.unsplash.com/photo-1599599810694-b3a7dd56d233?w=500&h=500&fit=crop',
+    image: 'https://tse1.explicit.bing.net/th/id/OIP.gidCRQihukgQBQ4S2-xovgHaFj?rs=1&pid=ImgDetMain&o=7&rm=3',
     description: 'Freshly baked whole wheat brown bread',
     inStock: true
   },
@@ -45,7 +45,7 @@ const mockProducts = [
     originalPrice: 45,
     rating: 4.6,
     reviews: 156,
-    image: 'https://images.unsplash.com/photo-1571407614302-e67fa0e53df9?w=500&h=500&fit=crop',
+    image: 'https://images.pexels.com/photos/1391487/pexels-photo-1391487.jpeg?w=500&h=500&fit=crop',
     description: 'Fresh red tomatoes, picked today',
     inStock: true
   },
@@ -57,7 +57,7 @@ const mockProducts = [
     originalPrice: 50,
     rating: 4.7,
     reviews: 423,
-    image: 'https://images.unsplash.com/photo-1535920527002-b35e96722eb9?w=500&h=500&fit=crop',
+    image: 'https://tse1.explicit.bing.net/th/id/OIP.rKA9o1OB8ncZ54pEFXBLOgHaE7?rs=1&pid=ImgDetMain&o=7&rm=3',
     description: 'Sweet and ripe bananas, perfect for breakfast',
     inStock: true
   },
@@ -69,7 +69,7 @@ const mockProducts = [
     originalPrice: 35,
     rating: 4.4,
     reviews: 234,
-    image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500&h=500&fit=crop',
+    image: 'https://tse3.mm.bing.net/th/id/OIP.h8ISIodUaQRtSBU06KkvPwHaGr?rs=1&pid=ImgDetMain&o=7&rm=3',
     description: 'Fresh crunchy carrots, nutrient-rich',
     inStock: true
   },
@@ -81,7 +81,7 @@ const mockProducts = [
     originalPrice: 450,
     rating: 4.6,
     reviews: 321,
-    image: 'https://images.unsplash.com/photo-1585238341710-4dd0e06e5203?w=500&h=500&fit=crop',
+    image: 'https://th.bing.com/th/id/OIP.hWDse0mQSoVbyIMraE6vWwHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3',
     description: 'Fresh boneless chicken breast from certified farms',
     inStock: true
   },
@@ -93,7 +93,7 @@ const mockProducts = [
     originalPrice: 350,
     rating: 4.5,
     reviews: 167,
-    image: 'https://images.unsplash.com/photo-1589985643862-36f43b06d2d3?w=500&h=500&fit=crop',
+    image: 'https://images.pexels.com/photos/821365/pexels-photo-821365.jpeg?w=500&h=500&fit=crop',
     description: 'Premium aged cheddar cheese block',
     inStock: true
   },

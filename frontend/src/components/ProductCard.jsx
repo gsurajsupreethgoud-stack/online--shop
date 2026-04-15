@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { FiShoppingCart, FiHeart } from 'react-icons/fi'
 import { FiStar } from 'react-icons/fi'
@@ -10,26 +10,33 @@ export default function ProductCard({ product }) {
   const [showNotification, setShowNotification] = useState(false)
   const [imageError, setImageError] = useState(false)
   const dispatch = useDispatch()
+  const navigate = useNavigate()
 
   const discount = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
   
   const placeholderImage = 'https://via.placeholder.com/500x500?text=Image+Not+Available'
 
   const handleAddToCart = (e) => {
-    e.preventDefault()
+    e.stopPropagation()
     dispatch(addToCart({ ...product, quantity: 1 }))
     setShowNotification(true)
     setTimeout(() => setShowNotification(false), 2000)
   }
 
   const handleWishlist = (e) => {
-    e.preventDefault()
+    e.stopPropagation()
     setIsWishlisted(!isWishlisted)
   }
 
+  const handleCardClick = () => {
+    navigate(`/product/${product.id}`)
+  }
+
   return (
-    <Link to={`/product/${product.id}`}>
-      <div className="bg-white rounded-lg shadow hover:shadow-lg transition-all duration-300 overflow-hidden group cursor-pointer h-full flex flex-col border border-gray-100">
+    <div
+      onClick={handleCardClick}
+      className="bg-white rounded-lg shadow hover:shadow-lg transition-all duration-300 overflow-hidden group cursor-pointer h-full flex flex-col border border-gray-100"
+    >
         {/* Image Container - Compact */}
         <div className="relative overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 h-48 flex-shrink-0">
           <img
@@ -111,6 +118,5 @@ export default function ProductCard({ product }) {
           )}
         </div>
       </div>
-    </Link>
-  )
+    )
 }

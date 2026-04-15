@@ -56,8 +56,7 @@ export default function Navbar() {
 
           {/* Right Actions */}
           <div className="hidden sm:flex items-center gap-4">
-            <Link
-              to="/account"
+            <button
               className="flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-gray-100 transition relative"
               onMouseEnter={() => setIsDropdownOpen(true)}
               onMouseLeave={() => setIsDropdownOpen(false)}
@@ -67,7 +66,7 @@ export default function Navbar() {
               
               {/* Dropdown Menu */}
               {isDropdownOpen && (
-                <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 border border-gray-200">
+                <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 border border-gray-200 z-50">
                   {auth.isLoggedIn ? (
                     <>
                       <Link to="/account" className="block px-4 py-2 hover:bg-gray-100">My Account</Link>
@@ -89,7 +88,7 @@ export default function Navbar() {
                   )}
                 </div>
               )}
-            </Link>
+            </button>
 
             <Link
               to="/cart"
